@@ -1,0 +1,58 @@
+{
+  "name": "@chountalas/threshold",
+  "version": "0.1.0",
+  "description": "Confidence-tiered human-in-the-loop routing for TypeScript and Swift.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Connor Hountalas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chountalas/threshold.git",
+    "directory": "ts"
+  },
+  "bugs": {
+    "url": "https://github.com/chountalas/threshold/issues"
+  },
+  "homepage": "https://github.com/chountalas/threshold#readme",
+  "keywords": [
+    "confidence",
+    "human-in-the-loop",
+    "routing",
+    "approval",
+    "review-queue",
+    "ai-safety"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./queue": {
+      "types": "./dist/queue/index.d.ts",
+      "import": "./dist/queue/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/**/*.test.ts",
+    "verify": "npm run build && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}

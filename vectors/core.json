@@ -1,0 +1,235 @@
+[
+  {
+    "name": "default_policy_routes_human",
+    "signals": { "score": 0.99 },
+    "policy": {},
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": {},
+      "reasonCodes": ["safety.default_policy"]
+    }
+  },
+  {
+    "name": "high_score_needs_auto_apply_enabled",
+    "signals": { "score": 0.95 },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } }
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "high" },
+      "reasonCodes": ["safety.auto_apply_disabled"]
+    }
+  },
+  {
+    "name": "high_score_auto_applies_when_enabled",
+    "signals": { "score": 0.95 },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "enableAutoApply": true
+    },
+    "expected": {
+      "verdict": "auto_apply",
+      "bands": { "score": "high" },
+      "reasonCodes": ["band.score.high"]
+    }
+  },
+  {
+    "name": "low_score_routes_human_without_auto_reject",
+    "signals": { "score": 0.2 },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } }
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "low" },
+      "reasonCodes": ["safety.auto_reject_disabled"]
+    }
+  },
+  {
+    "name": "tally_low_score_auto_rejects_when_enabled",
+    "signals": { "score": 0.2 },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "enableAutoReject": true
+    },
+    "expected": {
+      "verdict": "auto_reject",
+      "bands": { "score": "low" },
+      "reasonCodes": ["band.score.low"]
+    }
+  },
+  {
+    "name": "review_boundary_routes_to_human",
+    "signals": { "score": 0.32 },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "enableAutoApply": true,
+      "enableAutoReject": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "review" },
+      "reasonCodes": ["band.score.review"]
+    }
+  },
+  {
+    "name": "route_rule_overrides_high_auto_apply",
+    "signals": { "score": 0.96, "flags": ["needs_human"] },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "rules": [
+        {
+          "id": "operator_gate",
+          "when": { "flag": "needs_human" },
+          "force": "route_to_human",
+          "reason": "Operator review was explicitly requested."
+        }
+      ],
+      "enableAutoApply": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "high" },
+      "reasonCodes": ["rule.operator_gate"]
+    }
+  },
+  {
+    "name": "reject_rule_routes_human_without_auto_reject",
+    "signals": { "score": 0.91, "flags": ["spam"] },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "rules": [
+        {
+          "id": "spam_gate",
+          "when": { "flag": "spam" },
+          "force": "auto_reject",
+          "reason": "Spam signal fired."
+        }
+      ],
+      "enableAutoApply": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "high" },
+      "reasonCodes": ["rule.spam_gate", "safety.auto_reject_disabled"]
+    }
+  },
+  {
+    "name": "reject_rule_auto_rejects_when_enabled",
+    "signals": { "score": 0.91, "flags": ["spam"] },
+    "policy": {
+      "bands": { "score": { "highMin": 0.82, "reviewMin": 0.32 } },
+      "rules": [
+        {
+          "id": "spam_gate",
+          "when": { "flag": "spam" },
+          "force": "auto_reject",
+          "reason": "Spam signal fired."
+        }
+      ],
+      "enableAutoApply": true,
+      "enableAutoReject": true
+    },
+    "expected": {
+      "verdict": "auto_reject",
+      "bands": { "score": "high" },
+      "reasonCodes": ["rule.spam_gate"]
+    }
+  },
+  {
+    "name": "nightshift_multi_axis_all_high_auto_applies",
+    "signals": {
+      "scores": {
+        "classification": 0.93,
+        "draft": 0.88
+      }
+    },
+    "policy": {
+      "bands": {
+        "classification": { "highMin": 0.9, "reviewMin": 0.65 },
+        "draft": { "highMin": 0.85, "reviewMin": 0.6 }
+      },
+      "enableAutoApply": true
+    },
+    "expected": {
+      "verdict": "auto_apply",
+      "bands": {
+        "classification": "high",
+        "draft": "high"
+      },
+      "reasonCodes": ["band.classification.high", "band.draft.high"]
+    }
+  },
+  {
+    "name": "nightshift_multi_axis_review_routes_human",
+    "signals": {
+      "scores": {
+        "classification": 0.93,
+        "draft": 0.72
+      }
+    },
+    "policy": {
+      "bands": {
+        "classification": { "highMin": 0.9, "reviewMin": 0.65 },
+        "draft": { "highMin": 0.85, "reviewMin": 0.6 }
+      },
+      "enableAutoApply": true,
+      "enableAutoReject": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": {
+        "classification": "high",
+        "draft": "review"
+      },
+      "reasonCodes": ["band.draft.review"]
+    }
+  },
+  {
+    "name": "mam_missing_link_routes_human",
+    "signals": {
+      "score": 0.98,
+      "meta": { "linkedCount": 0 }
+    },
+    "policy": {
+      "bands": { "score": { "highMin": 0.9, "reviewMin": 0.7 } },
+      "rules": [
+        {
+          "id": "missing_link",
+          "when": { "metaNumberLessThan": { "key": "linkedCount", "value": 1 } },
+          "force": "route_to_human",
+          "reason": "No linked source item is available."
+        }
+      ],
+      "enableAutoApply": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": { "score": "high" },
+      "reasonCodes": ["rule.missing_link"]
+    }
+  },
+  {
+    "name": "missing_configured_score_routes_human",
+    "signals": {
+      "scores": { "classification": 0.92 }
+    },
+    "policy": {
+      "bands": {
+        "classification": { "highMin": 0.9, "reviewMin": 0.65 },
+        "draft": { "highMin": 0.85, "reviewMin": 0.6 }
+      },
+      "enableAutoApply": true,
+      "enableAutoReject": true
+    },
+    "expected": {
+      "verdict": "route_to_human",
+      "bands": {
+        "classification": "high",
+        "draft": "review"
+      },
+      "reasonCodes": ["band.draft.missing"]
+    }
+  }
+]

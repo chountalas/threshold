@@ -1,0 +1,18 @@
+.DS_Store
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# TypeScript
+ts/node_modules/
+ts/dist/
+ts/coverage/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# Internal build input, not part of the public package
+Threshold - V1 Spec.md
